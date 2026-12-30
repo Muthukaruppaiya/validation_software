@@ -1,0 +1,25 @@
+{
+  "name": "server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch-path=src src/index.js",
+    "start": "node src/index.js",
+    "test": "node --test src/parseInvoice.test.js src/hsnColumn.test.js src/amountCrop.test.js src/mergeLines.test.js src/chooseRead.test.js src/trainingStore.test.js src/validateVoucher.test.js",
+    "extract": "node src/cli.js",
+    "import-excel": "node src/importExcel.js"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.80",
+    "cors": "^2.8.5",
+    "dotenv": "^18.0.10",
+    "express": "^4.21.2",
+    "multer": "^2.0.2",
+    "pdfjs-dist": "^4.10.38",
+    "pg": "^8.23.1",
+    "sharp": "^0.35.6",
+    "tesseract.js": "^5.1.1",
+    "xlsx": "^0.18.5"
+  }
+}
