@@ -41,8 +41,10 @@ import {
 import { validateVoucher } from "./validateVoucher.js";
 
 const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const clientDistPath = path.join(rootDir, "..", "client", "dist");
 const samplePath = path.join(rootDir, "samples", "BILL_COPY.pdf");
 const port = Number(process.env.PORT || 4000);
+const host = process.env.HOST || "0.0.0.0";
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -555,6 +557,14 @@ app.post("/api/invoices/sample", async (_req, res, next) => {
   }
 });
 
+if (fs.existsSync(clientDistPath)) {
+  app.use(express.static(clientDistPath));
+  app.get("*", (req, res, next) => {
+    if (req.path.startsWith("/api/")) return next();
+    res.sendFile(path.join(clientDistPath, "index.html"));
+  });
+}
+
 app.use((error, _req, res, _next) => {
   if (error.code === "LIMIT_FILE_SIZE") {
     res.status(400).json({ error: "Invoice file must be under 20 MB." });
@@ -565,8 +575,8 @@ app.use((error, _req, res, _next) => {
   res.status(status).json({ error: error.message || "Could not read the invoice." });
 });
 
-app.listen(port, async () => {
-  console.log(`Invoice API  http://localhost:${port}`);
+app.listen(port, host, async () => {
+  console.log(`Invoice API  http://${host === "0.0.0.0" ? "localhost" : host}:${port}`);
   const db = await checkDbConnection();
   if (db.connected) {
     const masters = await loadMasterDataFromDb();
